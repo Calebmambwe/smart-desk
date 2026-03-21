@@ -1,0 +1,40 @@
+# Protected Processes — can NEVER be suspended via SIGSTOP
+# Matches are case-insensitive substring matches against process name
+# Trailing wildcard (*) supported for prefix matching
+
+protected_processes:
+  # macOS system-critical
+  - Finder
+  - Dock
+  - SystemUIServer
+  - WindowServer
+  - loginwindow
+  - launchd
+  - kernel_task
+  - mds
+  - mds_stores
+  - fseventsd
+  - coreaudiod
+  - bluetoothd
+
+  # Security / auth
+  - keychain
+  - SecurityAgent
+  - authd
+  - opendirectoryd
+
+  # Networking
+  - mDNSResponder
+  - WiFiAgent
+  - networkd
+  - VPN*
+
+  # Active communication (never suspend mid-call)
+  - zoom.us
+  - FaceTime
+  - Slack Helper (Renderer)
+  - Microsoft Teams
+
+  # Smart Desk's own processes
+  - smart-desk-*
+  - python*smart-desk*

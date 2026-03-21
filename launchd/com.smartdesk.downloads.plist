@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.smartdesk.downloads</string>
+    <key>ProgramArguments</key>
+    <array>
+        <!-- UPDATE: Replace with absolute path to uv and project -->
+        <string>/usr/local/bin/uv</string>
+        <string>run</string>
+        <string>--directory</string>
+        <string>/Users/CHANGEME/smart-desk</string>
+        <string>python</string>
+        <string>-m</string>
+        <string>src.daemons.downloads_watcher</string>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <true/>
+    <key>StandardOutPath</key>
+    <string>/tmp/smartdesk-downloads.log</string>
+    <key>StandardErrorPath</key>
+    <string>/tmp/smartdesk-downloads.err</string>
+</dict>
+</plist>

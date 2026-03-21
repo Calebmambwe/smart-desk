@@ -1,0 +1,31 @@
+{
+  "name": "smart-desk",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "features": {
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "postCreateCommand": "pip install uv && uv sync",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "anthropic.claude-code",
+        "charliermarsh.ruff",
+        "ms-python.python",
+        "ms-python.debugpy",
+        "eamodio.gitlens",
+        "usernamehw.errorlens",
+        "GitHub.vscode-pull-request-github",
+        "github.vscode-github-actions",
+        "bierner.markdown-mermaid",
+        "Gruntfuggly.todo-tree"
+      ],
+      "settings": {
+        "editor.formatOnSave": true,
+        "python.defaultInterpreterPath": ".venv/bin/python",
+        "errorLens.delay": 300,
+        "terminal.integrated.shellIntegration.enabled": true
+      }
+    }
+  },
+  "forwardPorts": []
+}

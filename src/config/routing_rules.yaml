@@ -1,0 +1,68 @@
+# File Classification Routing Rules
+# Priority: lower number = higher priority (stop on first match)
+# Template variables: {year}, {month}, {ext}, {date}
+
+rules:
+  - name: "Bank statements"
+    match:
+      extension: [".pdf"]
+      source_domain: ["chase.com", "bankofamerica.com", "wellsfargo.com"]
+    destination: "~/Documents/Finance/Bank Statements/{year}/"
+    priority: 10
+
+  - name: "Tax documents"
+    match:
+      extension: [".pdf"]
+      filename_contains: ["tax", "w2", "1099", "1040"]
+    destination: "~/Documents/Finance/Tax/{year}/"
+    priority: 20
+
+  - name: "Screenshots"
+    match:
+      extension: [".png", ".jpg"]
+      filename_pattern: "Screenshot*"
+    destination: "~/Pictures/Screenshots/{year}/{month}/"
+    priority: 30
+
+  - name: "Code archives"
+    match:
+      extension: [".zip", ".tar.gz", ".tgz"]
+      source_domain: ["github.com", "gitlab.com"]
+    destination: "~/Developer/Downloads/"
+    priority: 40
+
+  - name: "Installer packages"
+    match:
+      extension: [".dmg", ".pkg"]
+    destination: "~/Downloads/Installers/"
+    priority: 50
+
+  - name: "Documents"
+    match:
+      extension: [".pdf", ".docx", ".doc", ".xlsx", ".pptx"]
+    destination: "~/Documents/Unsorted/"
+    priority: 60
+
+  - name: "Images (general)"
+    match:
+      mime_prefix: "image/"
+    destination: "~/Pictures/Unsorted/"
+    priority: 100
+
+  - name: "Videos"
+    match:
+      mime_prefix: "video/"
+    destination: "~/Movies/Unsorted/"
+    priority: 110
+
+  - name: "Audio"
+    match:
+      mime_prefix: "audio/"
+    destination: "~/Music/Unsorted/"
+    priority: 120
+
+  - name: "Catch-all"
+    match:
+      any: true
+    action: "classify_with_llm"
+    priority: 999

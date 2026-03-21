@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "knowledge-rag": {
+      "command": "npx",
+      "args": ["-y", "knowledge-rag", "serve"],
+      "env": {
+        "KNOWLEDGE_RAG_DIR": "./docs",
+        "KNOWLEDGE_RAG_EXTENSIONS": ".md,.mdx,.txt,.yaml,.yml"
+      }
+    }
+  }
+}

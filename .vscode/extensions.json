@@ -1,0 +1,16 @@
+{
+  "recommendations": [
+    "anthropic.claude-code",
+    "charliermarsh.ruff",
+    "ms-python.python",
+    "ms-python.debugpy",
+    "eamodio.gitlens",
+    "usernamehw.errorlens",
+    "ms-vscode-remote.remote-containers",
+    "GitHub.vscode-pull-request-github",
+    "github.vscode-github-actions",
+    "bierner.markdown-mermaid",
+    "humao.rest-client",
+    "Gruntfuggly.todo-tree"
+  ]
+}

@@ -1,0 +1,24 @@
+# Cloud Sync Target Configuration
+# GCS auth: service account key stored in macOS Keychain
+# Git snapshots: only push to wip/* branches
+
+gcs:
+  # Uncomment and configure with your GCS bucket
+  # - name: "Documents backup"
+  #   local_path: "~/Documents"
+  #   bucket: "gs://my-backup/documents"
+  #   mode: "copy"
+  #   schedule: "hourly"
+  #   exclude:
+  #     - "*.tmp"
+  #     - ".DS_Store"
+  #     - "node_modules/"
+  #   bandwidth_limit: "5M"
+
+git:
+  # Uncomment and configure with your repos
+  # - name: "my project"
+  #   repo_path: "~/my-project"
+  #   branch: "wip/auto-snapshot"
+  #   schedule: "4h"
+  #   auto_commit_message: "chore: auto-snapshot {timestamp}"
