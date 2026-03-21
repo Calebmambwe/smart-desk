@@ -1,0 +1,576 @@
+{
+  "project": "smart-desk",
+  "stack": "python",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Verify uv sync installs all dependencies",
+      "status": "completed",
+      "priority": "P0",
+      "risk": "low",
+      "depends_on": [],
+      "acceptance": [
+        "uv sync exits 0",
+        "all packages install without errors"
+      ],
+      "files": [
+        "pyproject.toml"
+      ],
+      "attempts": 0,
+      "max_attempts": 3
+    },
+    {
+      "id": 2,
+      "title": "Verify test suite runs",
+      "status": "completed",
+      "priority": "P0",
+      "risk": "low",
+      "depends_on": [
+        1
+      ],
+      "acceptance": [
+        "uv run pytest exits 0",
+        "at least 1 test passes"
+      ],
+      "files": [
+        "tests/"
+      ],
+      "attempts": 0,
+      "max_attempts": 3
+    },
+    {
+      "id": 3,
+      "title": "Verify ruff lint passes",
+      "status": "completed",
+      "priority": "P0",
+      "risk": "low",
+      "depends_on": [
+        1
+      ],
+      "acceptance": [
+        "uv run ruff check src/ exits 0"
+      ],
+      "files": [
+        "src/"
+      ],
+      "attempts": 0,
+      "max_attempts": 3
+    },
+    {
+      "id": 4,
+      "title": "audit-mcp: models + store",
+      "status": "completed",
+      "priority": "P0",
+      "risk": "low",
+      "depends_on": [
+        1
+      ],
+      "acceptance": [
+        "AuditEntry validates action enum",
+        "store.append_entry writes valid JSONL",
+        "store.read_recent returns entries in reverse order",
+        "store.find_undoable finds correct entry",
+        "uv run pytest tests/test_audit.py passes"
+      ],
+      "files": [
+        "src/mcp_servers/audit_mcp/models.py",
+        "src/mcp_servers/audit_mcp/store.py",
+        "tests/test_audit.py"
+      ],
+      "attempts": 0,
+      "max_attempts": 3
+    },
+    {
+      "id": 5,
+      "title": "audit-mcp: MCP server entry point",
+      "status": "completed",
+      "priority": "P0",
+      "risk": "medium",
+      "depends_on": [
+        4
+      ],
+      "acceptance": [
+        "server.py defines log_action, recent_actions, undo_last tools",
+        "all tools return {success: bool, error: str | None} envelope",
+        "logging goes to stderr only"
+      ],
+      "files": [
+        "src/mcp_servers/audit_mcp/server.py"
+      ],
+      "attempts": 0,
+      "max_attempts": 3
+    },
+    {
+      "id": 6,
+      "title": "audit-mcp: integration tests + conftest",
+      "status": "completed",
+      "priority": "P0",
+      "risk": "low",
+      "depends_on": [
+        5
+      ],
+      "acceptance": [
+        "conftest.py has shared audit fixtures",
+        "integration tests cover multi-entry logging + undo flow",
+        "uv run pytest tests/test_audit.py -v passes with 80%+ coverage on audit_mcp"
+      ],
+      "files": [
+        "tests/conftest.py",
+        "tests/test_audit.py"
+      ],
+      "attempts": 0,
+      "max_attempts": 3
+    },
+    {
+      "id": 7,
+      "title": "filesystem-mcp: models",
+      "status": "completed",
+      "priority": "P1",
+      "risk": "low",
+      "depends_on": [
+        6
+      ],
+      "acceptance": [
+        "FileEntry, ClassificationResult, DuplicateFile, DuplicateGroup models defined",
+        "all models serialize to/from JSON"
+      ],
+      "files": [
+        "src/mcp_servers/filesystem_mcp/models.py"
+      ],
+      "attempts": 0,
+      "max_attempts": 3
+    },
+    {
+      "id": 8,
+      "title": "filesystem-mcp: scanner",
+      "status": "completed",
+      "priority": "P1",
+      "risk": "low",
+      "depends_on": [
+        7
+      ],
+      "acceptance": [
+        "scan_directory returns paginated FileEntry results",
+        "symlink loops are detected and skipped",
+        "system directories (.Trash, .Spotlight-V100) are skipped",
+        "max_depth is respected"
+      ],
+      "files": [
+        "src/mcp_servers/filesystem_mcp/scanner.py"
+      ],
+      "attempts": 0,
+      "max_attempts": 3
+    },
+    {
+      "id": 9,
+      "title": "filesystem-mcp: classifier + YAML loader",
+      "status": "completed",
+      "priority": "P1",
+      "risk": "medium",
+      "depends_on": [
+        7
+      ],
+      "acceptance": [
+        "routing_rules.yaml is loaded and parsed",
+        "rules match by priority order, stop on first match",
+        "xattr source domain extraction works (mocked in tests)",
+        "LLM classification returns placeholder for catch-all"
+      ],
+      "files": [
+        "src/mcp_servers/filesystem_mcp/classifier.py"
+      ],
+      "attempts": 0,
+      "max_attempts": 3
+    },
+    {
+      "id": 10,
+      "title": "filesystem-mcp: dedup + mover",
+      "status": "completed",
+      "priority": "P1",
+      "risk": "medium",
+      "depends_on": [
+        7
+      ],
+      "acceptance": [
+        "find_duplicates uses two-phase SHA-256 hashing",
+        "move_file checks lsof before moving",
+        "move_file handles name collisions",
+        "move_file logs to audit store",
+        "dry_run=True default is enforced"
+      ],
+      "files": [
+        "src/mcp_servers/filesystem_mcp/dedup.py",
+        "src/mcp_servers/filesystem_mcp/mover.py"
+      ],
+      "attempts": 0,
+      "max_attempts": 3
+    },
+    {
+      "id": 11,
+      "title": "filesystem-mcp: server + tests",
+      "status": "completed",
+      "priority": "P1",
+      "risk": "low",
+      "depends_on": [
+        8,
+        9,
+        10
+      ],
+      "acceptance": [
+        "server.py wires all four tools",
+        "tests/test_filesystem.py covers scanner, classifier, dedup, mover",
+        "uv run pytest tests/test_filesystem.py passes"
+      ],
+      "files": [
+        "src/mcp_servers/filesystem_mcp/server.py",
+        "tests/test_filesystem.py"
+      ],
+      "attempts": 0,
+      "max_attempts": 3
+    },
+    {
+      "id": 12,
+      "title": "rag-search-mcp: models + DB setup",
+      "status": "completed",
+      "priority": "P1",
+      "risk": "low",
+      "depends_on": [
+        6
+      ],
+      "acceptance": [
+        "ChunkMetadata model defined",
+        "SQLite FTS5 table created with correct schema",
+        "DB init function is idempotent"
+      ],
+      "files": [
+        "src/mcp_servers/rag_search_mcp/models.py"
+      ],
+      "attempts": 0,
+      "max_attempts": 3
+    },
+    {
+      "id": 13,
+      "title": "rag-search-mcp: extractors",
+      "status": "completed",
+      "priority": "P1",
+      "risk": "medium",
+      "depends_on": [
+        12
+      ],
+      "acceptance": [
+        "PDF text extraction via pdfminer works",
+        "DOCX extraction via python-docx works",
+        "Plaintext/markdown reads directly",
+        "OCR via Vision framework is stubbed with mock"
+      ],
+      "files": [
+        "src/mcp_servers/rag_search_mcp/extractors.py"
+      ],
+      "attempts": 0,
+      "max_attempts": 3
+    },
+    {
+      "id": 14,
+      "title": "rag-search-mcp: indexer",
+      "status": "completed",
+      "priority": "P1",
+      "risk": "medium",
+      "depends_on": [
+        12,
+        13
+      ],
+      "acceptance": [
+        "text chunking produces correct overlapping chunks",
+        "FTS5 insert works",
+        "ChromaDB upsert works when Ollama available",
+        "graceful fallback when Ollama not running"
+      ],
+      "files": [
+        "src/mcp_servers/rag_search_mcp/indexer.py"
+      ],
+      "attempts": 0,
+      "max_attempts": 3
+    },
+    {
+      "id": 15,
+      "title": "rag-search-mcp: searcher",
+      "status": "completed",
+      "priority": "P1",
+      "risk": "medium",
+      "depends_on": [
+        12,
+        14
+      ],
+      "acceptance": [
+        "keyword search via FTS5 returns ranked results",
+        "semantic search via ChromaDB works (mocked)",
+        "hybrid mode merges with reciprocal rank fusion",
+        "query router correctly detects keyword vs semantic queries"
+      ],
+      "files": [
+        "src/mcp_servers/rag_search_mcp/searcher.py"
+      ],
+      "attempts": 0,
+      "max_attempts": 3
+    },
+    {
+      "id": 16,
+      "title": "rag-search-mcp: server + tests",
+      "status": "completed",
+      "priority": "P1",
+      "risk": "low",
+      "depends_on": [
+        13,
+        14,
+        15
+      ],
+      "acceptance": [
+        "server.py wires index_file, search, reindex_changed tools",
+        "tests cover FTS5 keyword search end-to-end",
+        "uv run pytest tests/test_rag_search.py passes"
+      ],
+      "files": [
+        "src/mcp_servers/rag_search_mcp/server.py",
+        "tests/test_rag_search.py"
+      ],
+      "attempts": 0,
+      "max_attempts": 3
+    },
+    {
+      "id": 17,
+      "title": "process-mcp: models + allowlist loader",
+      "status": "completed",
+      "priority": "P1",
+      "risk": "low",
+      "depends_on": [
+        6
+      ],
+      "acceptance": [
+        "ProcessInfo, SuspendedProcess, SystemResources models defined",
+        "allowlist.yaml loaded with wildcard support",
+        "case-insensitive matching works"
+      ],
+      "files": [
+        "src/mcp_servers/process_mcp/models.py"
+      ],
+      "attempts": 0,
+      "max_attempts": 3
+    },
+    {
+      "id": 18,
+      "title": "process-mcp: monitor",
+      "status": "completed",
+      "priority": "P1",
+      "risk": "low",
+      "depends_on": [
+        17
+      ],
+      "acceptance": [
+        "list_processes returns sorted ProcessInfo list",
+        "get_system_resources returns full SystemResources",
+        "psutil.cpu_percent uses interval=1"
+      ],
+      "files": [
+        "src/mcp_servers/process_mcp/monitor.py"
+      ],
+      "attempts": 0,
+      "max_attempts": 3
+    },
+    {
+      "id": 19,
+      "title": "process-mcp: suspender",
+      "status": "completed",
+      "priority": "P1",
+      "risk": "high",
+      "depends_on": [
+        17
+      ],
+      "acceptance": [
+        "allowlist check blocks suspension of protected processes",
+        "SIGSTOP sent only after all guards pass",
+        "PID identity verified via create_time before SIGCONT",
+        "stale PID entries are cleaned up",
+        "EPERM from SIP returns structured error"
+      ],
+      "files": [
+        "src/mcp_servers/process_mcp/suspender.py"
+      ],
+      "attempts": 0,
+      "max_attempts": 3
+    },
+    {
+      "id": 20,
+      "title": "process-mcp: cache cleaner",
+      "status": "completed",
+      "priority": "P1",
+      "risk": "medium",
+      "depends_on": [
+        17
+      ],
+      "acceptance": [
+        "all 6 cache targets implemented",
+        "dry_run=True default enforced",
+        "lsof check skips active app caches"
+      ],
+      "files": [
+        "src/mcp_servers/process_mcp/cache_cleaner.py"
+      ],
+      "attempts": 0,
+      "max_attempts": 3
+    },
+    {
+      "id": 21,
+      "title": "process-mcp: server + tests",
+      "status": "completed",
+      "priority": "P1",
+      "risk": "low",
+      "depends_on": [
+        18,
+        19,
+        20
+      ],
+      "acceptance": [
+        "server.py wires all five tools",
+        "test_process.py covers allowlist blocking and PID reuse",
+        "uv run pytest tests/test_process.py passes"
+      ],
+      "files": [
+        "src/mcp_servers/process_mcp/server.py",
+        "tests/test_process.py"
+      ],
+      "attempts": 0,
+      "max_attempts": 3
+    },
+    {
+      "id": 22,
+      "title": "sync-mcp: models + keychain",
+      "status": "completed",
+      "priority": "P1",
+      "risk": "low",
+      "depends_on": [
+        6
+      ],
+      "acceptance": [
+        "SyncResult model defined",
+        "keychain retrieval via security CLI works (mocked)",
+        "credentials never logged"
+      ],
+      "files": [
+        "src/mcp_servers/sync_mcp/models.py",
+        "src/mcp_servers/sync_mcp/keychain.py"
+      ],
+      "attempts": 0,
+      "max_attempts": 3
+    },
+    {
+      "id": 23,
+      "title": "sync-mcp: rclone wrapper",
+      "status": "completed",
+      "priority": "P1",
+      "risk": "medium",
+      "depends_on": [
+        22
+      ],
+      "acceptance": [
+        "rclone copy/sync invoked correctly",
+        "missing rclone binary returns structured error",
+        "sync mode includes destructive warning",
+        "bandwidth limit applied from config"
+      ],
+      "files": [
+        "src/mcp_servers/sync_mcp/rclone.py"
+      ],
+      "attempts": 0,
+      "max_attempts": 3
+    },
+    {
+      "id": 24,
+      "title": "sync-mcp: git sync",
+      "status": "completed",
+      "priority": "P1",
+      "risk": "low",
+      "depends_on": [
+        22
+      ],
+      "acceptance": [
+        "only pushes to wip/* branches",
+        "refuses to push to main/master",
+        "uses --force-with-lease",
+        "restores original branch after push"
+      ],
+      "files": [
+        "src/mcp_servers/sync_mcp/git_sync.py"
+      ],
+      "attempts": 0,
+      "max_attempts": 3
+    },
+    {
+      "id": 25,
+      "title": "sync-mcp: server + tests",
+      "status": "completed",
+      "priority": "P1",
+      "risk": "low",
+      "depends_on": [
+        23,
+        24
+      ],
+      "acceptance": [
+        "server.py wires all four tools",
+        "tests mock subprocess.run for rclone and git",
+        "uv run pytest tests/test_sync.py passes"
+      ],
+      "files": [
+        "src/mcp_servers/sync_mcp/server.py",
+        "tests/test_sync.py"
+      ],
+      "attempts": 0,
+      "max_attempts": 3
+    },
+    {
+      "id": 26,
+      "title": "Downloads watcher daemon",
+      "status": "completed",
+      "priority": "P1",
+      "risk": "medium",
+      "depends_on": [
+        11
+      ],
+      "acceptance": [
+        "watchdog observer on ~/Downloads",
+        "2s debounce + lsof check",
+        ".part/.crdownload filtered out",
+        "xattr source URL extraction",
+        "macOS notification via osascript"
+      ],
+      "files": [
+        "src/daemons/downloads_watcher.py"
+      ],
+      "attempts": 0,
+      "max_attempts": 3
+    },
+    {
+      "id": 27,
+      "title": "Resource monitor daemon + daemon tests",
+      "status": "completed",
+      "priority": "P1",
+      "risk": "medium",
+      "depends_on": [
+        21
+      ],
+      "acceptance": [
+        "60s polling loop with CPU history tracking",
+        "idle detection (CPU < 1% for 5 polls)",
+        "logs recommendation to audit (no auto-suspend)",
+        "tests/test_downloads_watcher.py passes",
+        "tests/test_resource_monitor.py passes"
+      ],
+      "files": [
+        "src/daemons/resource_monitor.py",
+        "tests/test_downloads_watcher.py",
+        "tests/test_resource_monitor.py"
+      ],
+      "attempts": 0,
+      "max_attempts": 3
+    }
+  ]
+}
