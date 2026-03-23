@@ -7,6 +7,31 @@
         "KNOWLEDGE_RAG_DIR": "./docs",
         "KNOWLEDGE_RAG_EXTENSIONS": ".md,.mdx,.txt,.yaml,.yml"
       }
+    },
+    "audit-mcp": {
+      "command": "uv",
+      "args": ["run", "python", "-m", "src.mcp_servers.audit_mcp.server"],
+      "cwd": "/Users/calebmambwe/smart-desk"
+    },
+    "filesystem-mcp": {
+      "command": "uv",
+      "args": ["run", "python", "-m", "src.mcp_servers.filesystem_mcp.server"],
+      "cwd": "/Users/calebmambwe/smart-desk"
+    },
+    "process-mcp": {
+      "command": "uv",
+      "args": ["run", "python", "-m", "src.mcp_servers.process_mcp.server"],
+      "cwd": "/Users/calebmambwe/smart-desk"
+    },
+    "sync-mcp": {
+      "command": "uv",
+      "args": ["run", "python", "-m", "src.mcp_servers.sync_mcp.server"],
+      "cwd": "/Users/calebmambwe/smart-desk"
+    },
+    "rag-search-mcp": {
+      "command": "uv",
+      "args": ["run", "python", "-m", "src.mcp_servers.rag_search_mcp.server"],
+      "cwd": "/Users/calebmambwe/smart-desk"
     }
   }
 }

@@ -7,10 +7,10 @@
     <key>ProgramArguments</key>
     <array>
         <!-- UPDATE: Replace with absolute path to uv and project -->
-        <string>/usr/local/bin/uv</string>
+        <string>/Users/calebmambwe/.local/bin/uv</string>
         <string>run</string>
         <string>--directory</string>
-        <string>/Users/CHANGEME/smart-desk</string>
+        <string>/Users/calebmambwe/smart-desk</string>
         <string>python</string>
         <string>-m</string>
         <string>src.daemons.resource_monitor</string>
